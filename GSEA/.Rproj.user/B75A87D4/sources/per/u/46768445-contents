@@ -1,0 +1,22 @@
+```{r}
+library(dplyr)
+ref = read.csv("/home/nikmits/Desktop/uni/WS2526/GoBi/Projects/GSEA/files/server/simul_exp_go_bp_ensembl_min50_max500.enrich.tsv", sep = "\t")
+out = read.csv("/home/nikmits/Desktop/uni/WS2526/GoBi/Projects/GSEA/files/out/out.tsv", sep = "\t")
+ref$pipe_count <- lengths(regmatches(ref$shortest_path_to_a_true, gregexpr("\\|", ref$shortest_path_to_a_true)))
+out$pipe_count <- lengths(regmatches(out$shortest_path_to_a_true, gregexpr("\\|", out$shortest_path_to_a_true)))
+
+out
+mismatches <- ref %>%
+  select(term, pipe_ref = pipe_count) %>%
+  full_join(
+    out %>% select(term, pipe_out = pipe_count),
+    by = "term"
+  ) %>%
+  filter(
+    is.na(pipe_ref) | is.na(pipe_out) | pipe_ref != pipe_out
+  )
+
+mismatches
+
+```
+

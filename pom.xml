@@ -1,0 +1,89 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<modelVersion>4.0.0</modelVersion>
+
+<groupId>com.example</groupId>
+<artifactId>readsim</artifactId>
+<version>1.0-SNAPSHOT</version>
+
+<properties>
+    <!-- Pick one Java version; I’ll keep 21 here since compiler uses release 21 -->
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+</properties>
+
+<dependencies>
+    <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-math3</artifactId>
+        <version>3.6.1</version>
+    </dependency>
+</dependencies>
+
+<build>
+    <!-- final file will be target/bamfeatures.jar -->
+    <finalName>goenrich</finalName>
+
+    <!-- Include .java sources in the JAR -->
+    <resources>
+        <!-- normal resources, if you have any -->
+        <resource>
+            <directory>src/main/resources</directory>
+        </resource>
+
+        <!-- treat Java source files as resources too -->
+        <resource>
+            <directory>src/main/java</directory>
+            <includes>
+                <!-- NOTE: pattern must be **/*.java, not */.java -->
+                <include>**/*.java</include>
+            </includes>
+        </resource>
+    </resources>
+
+    <plugins>
+        <!-- Compile with Java 21 -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.11.0</version>
+            <configuration>
+                <release>21</release>
+            </configuration>
+        </plugin>
+
+        <!-- Single minimized fat JAR with deps + sources -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-shade-plugin</artifactId>
+            <version>3.5.1</version>
+            <executions>
+                <execution>
+                    <phase>package</phase>
+                    <goals>
+                        <goal>shade</goal>
+                    </goals>
+                    <configuration>
+                        <finalName>goenrich</finalName>
+
+                        <!-- try to strip unused classes from deps -->
+                        <minimizeJar>true</minimizeJar>
+
+                        <!-- don’t bother with dependency-reduced POM -->
+                        <createDependencyReducedPom>false</createDependencyReducedPom>
+
+                        <!-- set Main-Class in MANIFEST.MF -->
+                        <transformers>
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                <mainClass>cli/Main</mainClass>
+                            </transformer>
+                        </transformers>
+                    </configuration>
+                </execution>
+            </executions>
+        </plugin>
+    </plugins>
+</build>
+</project>
